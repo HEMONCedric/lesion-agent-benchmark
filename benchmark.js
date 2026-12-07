@@ -4,7 +4,6 @@ const cohortControl = document.getElementById("cohort");
 const caption = document.getElementById("metric-caption");
 const snapshot = document.getElementById("result-snapshot");
 const region = document.getElementById("results-region");
-const tracks = document.querySelectorAll('input[name="track"]');
 
 const qwenIcon = ["QW", "qwen"];
 const modelIcons = new Map([
@@ -67,14 +66,14 @@ function formatNumber(value, formatter = decimal) {
   return Number.isFinite(value) ? formatter.format(value) : "—";
 }
 
-function metricColumns(task, heldOut) {
+function metricColumns(task) {
   if (task === "search") {
-    const columns = [
+    return [
       ["Strict detection", "detection_rate", percent, true],
       ["Mean Dice", "mean_dice", decimal],
+      ["Mean Dice if detected", "mean_dice_detected", decimal],
+      ["Negatives with a mask", "negative_cases_with_masks", integer],
     ];
-    if (heldOut) columns.push(["Negatives with a mask", "negative_cases_with_masks", integer]);
-    return columns;
   }
   return [
     ["Initial Dice", "initial_dice", decimal],
@@ -97,14 +96,11 @@ function formatCell(result, key, formatter) {
   return value;
 }
 
-function showResults(rows, task, track) {
-  const heldOut = track === "held-out";
-  const columns = [["Model", "model"]];
-  columns.push(["Cases", "cases", integer], ...metricColumns(task, heldOut));
-  if (heldOut) columns.splice(1, 0, ["Protocol", "protocol"]);
+function showResults(rows, task) {
+  const columns = [["Model", "model"], ["Cases", "cases", integer], ...metricColumns(task)];
   const table = node("table", undefined, `${task}-results`);
   const title = task === "search" ? "Find and segment" : "Mask correction";
-  table.append(node("caption", `${title} · ${heldOut ? "Held-out results" : "Development pilot"}`, "visually-hidden"));
+  table.append(node("caption", `${title} · Held-out results`, "visually-hidden"));
   const head = node("thead");
   const headings = node("tr");
   for (const [label, , formatter] of columns) {
@@ -123,7 +119,6 @@ function showResults(rows, task, track) {
         cell.scope = "row";
         cell.replaceChildren(modelLabel(result.model));
       }
-      if (key === "protocol" && result.harness) cell.append(node("span", `Harness ${result.harness}`, "run-status"));
       if (key === "cases" && result.status) cell.append(node("span", result.status, "run-status"));
       if (key === "detection_rate" && result.positive_cases) {
         cell.append(node("span", `${integer.format(result.detections)} / ${integer.format(result.positive_cases)}`, "run-status"));
@@ -139,24 +134,22 @@ function showResults(rows, task, track) {
 
 function render() {
   if (!data) return;
-  const track = document.querySelector('input[name="track"]:checked').value;
   const task = taskControl.value;
-  const entries = data.entries.filter((row) => row.track === track && row.task === task);
+  const entries = data.entries.filter((row) => row.track === "held-out" && row.task === task);
   updateFilter(cohortControl, entries, "cohort", "All cohorts");
   updateFilter(modalityControl, entries, "modality", "All modalities");
   const rows = entries.filter((row) => row.modality === modalityControl.value && row.cohort === cohortControl.value);
-  const heldOut = track === "held-out";
   const notes = [];
   if (rows.length && task === "search") {
     notes.push("Strict detection requires at least 30% target coverage and a Dice of at least 0.30.");
-    if (heldOut) notes.push("Detection and mean Dice use positive exams.");
+    notes.push("Mean Dice uses all positive exams. Mean Dice if detected uses only exams meeting the strict detection criterion.");
   }
   if (rows.length && task === "correction") {
     notes.push("Dice gain uses the shared initial mask. If a run ends early, its final mask carries forward to later checkpoints.");
   }
-  if (heldOut && rows.length) notes.push("Scores in progress use the cases evaluated so far.");
+  if (rows.length) notes.push("Scores in progress use the cases evaluated so far.");
   caption.textContent = notes.join(" ");
-  snapshot.hidden = !heldOut || !data.updated_at;
+  snapshot.hidden = !data.updated_at;
   if (!snapshot.hidden) {
     const time = node("time", snapshotDate.format(new Date(data.updated_at)));
     time.dateTime = data.updated_at;
@@ -164,17 +157,15 @@ function render() {
   }
 
   if (rows.length) {
-    showResults(rows, task, track);
+    showResults(rows, task);
   } else if (entries.length) {
     showEmpty("No results for this selection", "Choose another modality or cohort.");
-  } else if (heldOut) {
-    showEmpty("Held-out results pending", "Results will appear once case scores are available.");
   } else {
-    showEmpty("Pilot scores pending", "The aggregate results for this task are not included in the published pilot snapshot.");
+    showEmpty("Held-out results pending", "Results will appear once case scores are available.");
   }
 }
 
-for (const control of [taskControl, modalityControl, cohortControl, ...tracks]) {
+for (const control of [taskControl, modalityControl, cohortControl]) {
   control.addEventListener("change", render);
 }
 
@@ -187,7 +178,7 @@ for (const link of document.querySelectorAll("[data-task]")) {
   });
 }
 
-fetch("./benchmark-results.json")
+fetch("./benchmark-results.json", { cache: "no-cache" })
   .then((response) => {
     if (!response.ok) throw new Error("Results could not be loaded.");
     return response.json();
