@@ -15,6 +15,7 @@ const modelLogos = new Map([
   ["MedGemma 2 26B A4B IT", "gemma.svg"],
   ["Inkling 2 Mini", "thinking-machines.png"],
 ]);
+const medals = ["🥇", "🥈", "🥉"];
 
 const integer = new Intl.NumberFormat("en");
 const decimal = new Intl.NumberFormat("en", { minimumFractionDigits: 3, maximumFractionDigits: 3 });
@@ -67,11 +68,29 @@ function formatNumber(value, formatter = decimal) {
   return Number.isFinite(value) ? formatter.format(value) : "—";
 }
 
+function rankResults(rows, scoreKey) {
+  const completed = [];
+  const unranked = [];
+  for (const row of rows) {
+    const eligible = row.status === "Complete" && row.cases === row.planned_cases && Number.isFinite(row[scoreKey]);
+    (eligible ? completed : unranked).push(row);
+  }
+  completed.sort((a, b) => b[scoreKey] - a[scoreKey] || a.model.localeCompare(b.model));
+  unranked.sort((a, b) => b.cases - a.cases || a.model.localeCompare(b.model));
+
+  let rank;
+  const ranked = completed.map((row, index) => {
+    if (row[scoreKey] !== completed[index - 1]?.[scoreKey]) rank = index + 1;
+    return { ...row, rank };
+  });
+  return [...ranked, ...unranked];
+}
+
 function metricColumns(task) {
   if (task === "search") {
     return [
-      ["Strict detection", "detection_rate", percent, true],
-      ["Mean Dice", "mean_dice", decimal],
+      ["Strict detection", "detection_rate", percent],
+      ["Mean Dice", "mean_dice", decimal, true],
       ["Mean Dice if detected", "mean_dice_detected", decimal],
       ["Negatives with a mask", "negative_cases_with_masks", integer],
     ];
@@ -98,14 +117,15 @@ function formatCell(result, key, formatter) {
 }
 
 function showResults(rows, task) {
-  const columns = [["Model", "model"], ["Cases", "cases", integer], ...metricColumns(task)];
+  const columns = [["Rank", "rank", integer], ["Model", "model"], ["Cases", "cases", integer], ...metricColumns(task)];
   const table = node("table", undefined, `${task}-results`);
   const title = task === "search" ? "Find and segment" : "Mask correction";
   table.append(node("caption", `${title} · Held-out results`, "visually-hidden"));
   const head = node("thead");
   const headings = node("tr");
-  for (const [label, , formatter] of columns) {
+  for (const [label, key, formatter] of columns) {
     const cell = node("th", label, formatter ? "number" : undefined);
+    if (key === "rank") cell.classList.add("rank-cell");
     cell.scope = "col";
     headings.append(cell);
   }
@@ -116,6 +136,15 @@ function showResults(rows, task) {
     for (const [, key, formatter, primary] of columns) {
       const cell = node(key === "model" ? "th" : "td", formatCell(result, key, formatter),
         primary ? "number primary-metric" : formatter ? "number" : undefined);
+      if (key === "rank") {
+        cell.classList.add("rank-cell");
+        const medal = medals[result.rank - 1];
+        if (medal) {
+          const icon = node("span", medal, "ranking-medal");
+          icon.setAttribute("aria-hidden", "true");
+          cell.append(icon);
+        }
+      }
       if (key === "model") {
         cell.scope = "row";
         cell.replaceChildren(modelLabel(result.model));
@@ -141,12 +170,14 @@ function render() {
   updateFilter(modalityControl, entries, "modality", "All modalities");
   const rows = entries.filter((row) => row.modality === modalityControl.value && row.cohort === cohortControl.value);
   const notes = [];
+  const scoreKey = task === "search" ? "mean_dice" : "delta_dice";
   if (rows.length && task === "search") {
+    notes.push("Completed runs are ranked by mean Dice across positive exams.");
     notes.push("Strict detection requires at least 30% target coverage and a Dice of at least 0.30.");
-    notes.push("Mean Dice uses all positive exams. Mean Dice if detected uses only exams meeting the strict detection criterion.");
+    notes.push("Mean Dice if detected uses only exams meeting that criterion.");
   }
   if (rows.length && task === "correction") {
-    notes.push("Dice gain uses the shared initial mask. If a run ends early, its final mask carries forward to later checkpoints.");
+    notes.push("Completed runs are ranked by Dice gain from the shared initial mask. If a run ends early, its final mask carries forward to later checkpoints.");
   }
   if (rows.length) notes.push("Scores in progress use the cases evaluated so far.");
   caption.textContent = notes.join(" ");
@@ -158,7 +189,7 @@ function render() {
   }
 
   if (rows.length) {
-    showResults(rows, task);
+    showResults(rankResults(rows, scoreKey), task);
   } else if (entries.length) {
     showEmpty("No results for this selection", "Choose another modality or cohort.");
   } else {

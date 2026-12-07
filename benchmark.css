@@ -221,6 +221,8 @@ tbody td { color: var(--muted); font-size: .89rem; }
 tbody tr:last-child > * { border-bottom: 0; }
 tbody tr:nth-child(even) { background: #fafbf7; }
 .number { text-align: right; font-variant-numeric: tabular-nums; }
+.rank-cell { width: 1%; text-align: center; }
+.ranking-medal { display: inline-block; margin-inline-start: .25rem; font-size: 1.15rem; line-height: 1; vertical-align: middle; }
 td.primary-metric { color: var(--deep); font-weight: 730; }
 .model-label { display: flex; align-items: center; gap: .55rem; }
 .model-logo { flex: none; inline-size: 2rem; block-size: 2rem; object-fit: contain; }
@@ -297,5 +299,5 @@ td.primary-metric { color: var(--deep); font-weight: 730; }
   .result-caption, .empty { padding-inline: .8rem; }
   .search-results th, .search-results td { padding-inline: .58rem; }
   .search-results th { white-space: normal; }
-  .search-results tbody th { overflow-wrap: anywhere; }
+  .search-results tbody th { min-inline-size: 10rem; overflow-wrap: anywhere; }
 }
