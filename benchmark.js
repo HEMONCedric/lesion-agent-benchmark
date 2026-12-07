@@ -6,6 +6,16 @@ const snapshot = document.getElementById("result-snapshot");
 const region = document.getElementById("results-region");
 const tracks = document.querySelectorAll('input[name="track"]');
 
+const qwenIcon = ["QW", "qwen"];
+const modelIcons = new Map([
+  ["Qwen4-35B-A3B-FP8", qwenIcon],
+  ["Qwen3.8-Flash-Next 180B NVFP4", qwenIcon],
+  ["OctoMed-32B", ["OM", "octomed"]],
+  ["Lingshu-I-8B", ["LS", "lingshu"]],
+  ["MedGemma 2 26B A4B IT", ["MG", "medgemma"]],
+  ["Inkling 2 Mini", ["IK", "inkling"]],
+]);
+
 const integer = new Intl.NumberFormat("en");
 const decimal = new Intl.NumberFormat("en", { minimumFractionDigits: 3, maximumFractionDigits: 3 });
 const percent = new Intl.NumberFormat("en", { style: "percent", maximumFractionDigits: 1 });
@@ -23,6 +33,19 @@ function node(tag, value, className) {
   if (value !== undefined) element.textContent = value;
   if (className) element.className = className;
   return element;
+}
+
+function modelLabel(model) {
+  const label = node("span", undefined, "model-label");
+  const icon = modelIcons.get(model);
+  if (icon) {
+    const [monogram, family] = icon;
+    const mark = node("span", monogram, `model-icon model-icon--${family}`);
+    mark.setAttribute("aria-hidden", "true");
+    label.append(mark);
+  }
+  label.append(node("span", model));
+  return label;
 }
 
 function showEmpty(title, description) {
@@ -96,7 +119,11 @@ function showResults(rows, task, track) {
     for (const [, key, formatter, primary] of columns) {
       const cell = node(key === "model" ? "th" : "td", formatCell(result, key, formatter),
         primary ? "number primary-metric" : formatter ? "number" : undefined);
-      if (key === "model") cell.scope = "row";
+      if (key === "model") {
+        cell.scope = "row";
+        cell.replaceChildren(modelLabel(result.model));
+      }
+      if (key === "protocol" && result.harness) cell.append(node("span", `Harness ${result.harness}`, "run-status"));
       if (key === "cases" && result.status) cell.append(node("span", result.status, "run-status"));
       if (key === "detection_rate" && result.positive_cases) {
         cell.append(node("span", `${integer.format(result.detections)} / ${integer.format(result.positive_cases)}`, "run-status"));

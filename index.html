@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="A benchmark for multimodal agents that locate, segment and correct tumour masks in 3D CT and MRI.">
   <title>Lesion Agent Benchmark</title>
-  <link rel="stylesheet" href="./benchmark.css">
-  <script defer src="./benchmark.js"></script>
+  <link rel="stylesheet" href="./benchmark.css?v=2">
+  <script defer src="./benchmark.js?v=2"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -134,7 +134,7 @@
         </article>
         <article class="protocol-card">
           <h3>Scoring versions</h3>
-          <p>The frozen v1 protocol evaluates strict detection on individual submitted masks. Earlier v2–v3 harness runs evaluate strict detection on the union of submitted masks. Mean Dice for search uses the union on positive exams.</p>
+            <p><strong>Benchmark v1</strong> freezes the <strong>v4 harness</strong> and the <code>lesion-score-v1</code> scorer. It evaluates strict detection on individual submitted masks. Earlier v2–v3 runs use the union of those masks for strict detection. Mean Dice for search uses the union on positive exams.</p>
         </article>
       </div>
     </section>

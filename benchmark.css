@@ -238,6 +238,23 @@ tbody tr:last-child > * { border-bottom: 0; }
 tbody tr:nth-child(even) { background: #fafbf7; }
 .number { text-align: right; font-variant-numeric: tabular-nums; }
 td.primary-metric { color: var(--deep); font-weight: 730; }
+.model-label { display: flex; align-items: center; gap: .55rem; }
+.model-icon {
+  display: grid;
+  flex: 0 0 1.65rem;
+  min-height: 1.65rem;
+  place-items: center;
+  border: 1px solid currentColor;
+  border-radius: .42rem;
+  font-size: .64rem;
+  font-weight: 750;
+  line-height: 1;
+}
+.model-icon--qwen { color: #584092; background: #f0ebfb; }
+.model-icon--octomed { color: #176056; background: #e4f3ef; }
+.model-icon--lingshu { color: #8a4726; background: #f9eee3; }
+.model-icon--medgemma { color: #21558a; background: #eaf2fc; }
+.model-icon--inkling { color: #674137; background: #f7ede8; }
 .run-status { display: block; margin-top: .2rem; color: var(--muted); font-size: .75rem; font-weight: 500; }
 .snapshot { padding: .75rem 1.25rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .78rem; }
 
