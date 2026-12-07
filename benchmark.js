@@ -5,14 +5,15 @@ const caption = document.getElementById("metric-caption");
 const snapshot = document.getElementById("result-snapshot");
 const region = document.getElementById("results-region");
 
-const qwenIcon = ["QW", "qwen"];
-const modelIcons = new Map([
-  ["Qwen4-35B-A3B-FP8", qwenIcon],
-  ["Qwen3.8-Flash-Next 180B NVFP4", qwenIcon],
-  ["OctoMed-32B", ["OM", "octomed"]],
-  ["Lingshu-I-8B", ["LS", "lingshu"]],
-  ["MedGemma 2 26B A4B IT", ["MG", "medgemma"]],
-  ["Inkling 2 Mini", ["IK", "inkling"]],
+// Artwork from the Qwen and Lingshu project sites, the OctoMed paper,
+// Google DeepMind's Gemma navigation, and the Thinking Machines Lab site.
+const modelLogos = new Map([
+  ["Qwen4-35B-A3B-FP8", "qwen.png"],
+  ["Qwen3.8-Flash-Next 180B NVFP4", "qwen.png"],
+  ["OctoMed-32B", "octomed.png"],
+  ["Lingshu-I-8B", "lingshu.png"],
+  ["MedGemma 2 26B A4B IT", "gemma.svg"],
+  ["Inkling 2 Mini", "thinking-machines.png"],
 ]);
 
 const integer = new Intl.NumberFormat("en");
@@ -36,11 +37,11 @@ function node(tag, value, className) {
 
 function modelLabel(model) {
   const label = node("span", undefined, "model-label");
-  const icon = modelIcons.get(model);
-  if (icon) {
-    const [monogram, family] = icon;
-    const mark = node("span", monogram, `model-icon model-icon--${family}`);
-    mark.setAttribute("aria-hidden", "true");
+  const logo = modelLogos.get(model);
+  if (logo) {
+    const mark = node("img", undefined, "model-logo");
+    mark.src = `./model-logos/${logo}`;
+    mark.alt = "";
     label.append(mark);
   }
   label.append(node("span", model));
