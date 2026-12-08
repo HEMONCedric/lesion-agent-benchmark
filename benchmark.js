@@ -6,13 +6,15 @@ const snapshot = document.getElementById("result-snapshot");
 const region = document.getElementById("results-region");
 
 // Artwork from the Qwen and Lingshu project sites, the OctoMed paper,
-// Google DeepMind's Gemma navigation, and the Thinking Machines Lab site.
+// Google DeepMind's Gemma navigation, the Thinking Machines Lab site, and Mistral's brand assets.
 const modelLogos = new Map([
   ["Qwen4-35B-A3B-FP8", "qwen.png"],
   ["Qwen3.8-Flash-Next 180B NVFP4", "qwen.png"],
   ["OctoMed-32B", "octomed.png"],
   ["Lingshu-I-8B", "lingshu.png"],
   ["MedGemma 2 26B A4B IT", "gemma.svg"],
+  ["Gemma 4 26B-A4B IT", "gemma.svg"],
+  ["Mistral Small 4 NVFP4", "mistral-small-4.svg"],
   ["Inkling 2 Mini", "thinking-machines.png"],
 ]);
 const medals = ["🥇", "🥈", "🥉"];
@@ -216,7 +218,7 @@ for (const link of document.querySelectorAll("[data-task]")) {
   });
 }
 
-fetch("./benchmark-results.json?v=6", { cache: "no-cache" })
+fetch("./benchmark-results.json?v=7", { cache: "no-cache" })
   .then((response) => {
     if (!response.ok) throw new Error("Results could not be loaded.");
     return response.json();
