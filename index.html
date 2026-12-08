@@ -6,7 +6,7 @@
   <meta name="description" content="A benchmark for multimodal agents that locate, segment and correct tumour masks in 3D CT and MRI.">
   <title>Lesion Agent Benchmark</title>
   <link rel="stylesheet" href="./benchmark.css?v=5">
-  <script defer src="./benchmark.js?v=5"></script>
+  <script defer src="./benchmark.js?v=6"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -56,7 +56,7 @@
           <h2 id="results-title">Leaderboard</h2>
           <p>Explore aggregate scores and case counts for both held-out tasks.</p>
         </div>
-        <a class="button secondary download" href="./benchmark-results.json" download>Download JSON <span aria-hidden="true">&darr;</span></a>
+        <a class="button secondary download" href="./benchmark-results.json?v=6" download>Download JSON <span aria-hidden="true">&darr;</span></a>
       </div>
 
       <div class="results-panel">
@@ -89,7 +89,7 @@
             <p>Explore a full acquisition using the target instruction and an anatomical prior. Place prompts wherever the target is suspected and submit the lesion mask.</p>
             <dl>
               <div><dt>Input</dt><dd>Full exam and an IMPACTSeg prior</dd></div>
-              <div><dt>Scoring</dt><dd>Strict detection, mean Dice and false positives</dd></div>
+              <div><dt>Scoring</dt><dd>Detection, mean Dice and false positives</dd></div>
             </dl>
             <a class="text-link" href="#results" data-task="search">View search results <span aria-hidden="true">&rarr;</span></a>
           </article>
@@ -128,8 +128,8 @@
           <p>Each positive held-out exam has one annotated target. Verified negative exams assess abstention and false positives. The team runs models internally on the hidden cohort.</p>
         </article>
         <article class="protocol-card">
-          <h3>Scoring versions</h3>
-            <p><strong>Benchmark v1</strong> freezes the <strong>v4 harness</strong> and the <code>lesion-score-v1</code> scorer. It evaluates strict detection on individual submitted masks. Earlier v2–v3 runs use the union of those masks for strict detection. Both Dice averages use the union. The JSON download records the protocol for each run.</p>
+          <h3>Detection scoring</h3>
+          <p>For <strong>Benchmark v1</strong> runs with the <strong>v4 harness</strong>, one submitted mask must pass both thresholds. Earlier OncoRep runs and RadContour use the combined mask for detection. Mean Dice uses the combined mask for every run. The JSON download records the thresholds and protocols.</p>
         </article>
       </div>
     </section>

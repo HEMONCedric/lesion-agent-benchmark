@@ -36,7 +36,7 @@ function node(tag, value, className) {
   return element;
 }
 
-function modelLabel(model) {
+function modelLabel(model, method) {
   const label = node("span", undefined, "model-label");
   const logo = modelLogos.get(model);
   if (logo) {
@@ -45,7 +45,10 @@ function modelLabel(model) {
     mark.alt = "";
     label.append(mark);
   }
-  label.append(node("span", model));
+  const name = node("span");
+  name.append(node("span", model));
+  if (method) name.append(node("span", method, "run-status"));
+  label.append(name);
   return label;
 }
 
@@ -89,7 +92,7 @@ function rankResults(rows, scoreKey) {
 function metricColumns(task) {
   if (task === "search") {
     return [
-      ["Strict detection", "detection_rate", percent],
+      ["Detection rate", "detection_rate", percent],
       ["Mean Dice", "mean_dice", decimal, true],
       ["Mean Dice if detected", "mean_dice_detected", decimal],
       ["Negatives with a mask", "negative_cases_with_masks", integer],
@@ -147,7 +150,9 @@ function showResults(rows, task) {
       }
       if (key === "model") {
         cell.scope = "row";
-        cell.replaceChildren(modelLabel(result.model));
+        const paired = rows.some((other) => other.model === result.model && other.method !== result.method);
+        const method = paired || result.method !== "IMPACT-OncoRep" ? result.method : undefined;
+        cell.replaceChildren(modelLabel(result.model, method));
       }
       if (key === "cases" && result.status) cell.append(node("span", result.status, "run-status"));
       if (key === "detection_rate" && result.positive_cases) {
@@ -172,8 +177,9 @@ function render() {
   const notes = [];
   const scoreKey = task === "search" ? "mean_dice" : "delta_dice";
   if (rows.length && task === "search") {
+    const rule = data.held_out_detection;
     notes.push("Completed runs are ranked by mean Dice across positive exams.");
-    notes.push("Strict detection requires at least 30% target coverage and a Dice of at least 0.30.");
+    notes.push(`Detection requires more than ${percent.format(rule.coverage_gt)} target coverage and a Dice above ${rule.dice_gt.toFixed(2)}.`);
     notes.push("Mean Dice if detected uses only exams meeting that criterion.");
   }
   if (rows.length && task === "correction") {
@@ -210,13 +216,16 @@ for (const link of document.querySelectorAll("[data-task]")) {
   });
 }
 
-fetch("./benchmark-results.json", { cache: "no-cache" })
+fetch("./benchmark-results.json?v=6", { cache: "no-cache" })
   .then((response) => {
     if (!response.ok) throw new Error("Results could not be loaded.");
     return response.json();
   })
   .then((results) => {
-    if (!Array.isArray(results.entries)) throw new Error("Missing result entries.");
+    if (!Array.isArray(results.entries) || !Number.isFinite(results.held_out_detection?.coverage_gt) ||
+        !Number.isFinite(results.held_out_detection?.dice_gt)) {
+      throw new Error("Missing result entries or detection thresholds.");
+    }
     data = results;
     render();
   })
