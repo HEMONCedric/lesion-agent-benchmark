@@ -24,7 +24,23 @@
       "detection_rate": 0.232824,
       "mean_dice_detected": 0.521575,
       "negative_cases": 14,
-      "negative_cases_with_masks": 3
+      "negative_cases_with_masks": 3,
+      "generation_replay": {
+        "state": "queued",
+        "original_output_limit": 9200,
+        "output_limit": 16384,
+        "count": 34,
+        "original": {
+          "cases": 276,
+          "mean_dice": 0.124162,
+          "positive_cases": 262,
+          "detections": 61,
+          "detection_rate": 0.232824,
+          "mean_dice_detected": 0.521575,
+          "negative_cases": 14,
+          "negative_cases_with_masks": 3
+        }
+      }
     },
     {
       "track": "held-out",
@@ -42,7 +58,22 @@
       "delta_dice": 0.157127,
       "dice_at_1": 0.556662,
       "dice_at_3": 0.565399,
-      "dice_at_5": 0.5617
+      "dice_at_5": 0.5617,
+      "generation_replay": {
+        "state": "queued",
+        "original_output_limit": 9200,
+        "output_limit": 16384,
+        "count": 45,
+        "original": {
+          "cases": 262,
+          "mean_dice": 0.5617,
+          "initial_dice": 0.404573,
+          "delta_dice": 0.157127,
+          "dice_at_1": 0.556662,
+          "dice_at_3": 0.565399,
+          "dice_at_5": 0.5617
+        }
+      }
     },
     {
       "track": "held-out",

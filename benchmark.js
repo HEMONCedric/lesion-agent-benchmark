@@ -159,7 +159,12 @@ function showResults(rows, task) {
         const method = paired || result.method !== "IMPACT-OncoRep" ? result.method : undefined;
         cell.replaceChildren(modelLabel(result.model, method));
       }
-      if (key === "cases" && result.status) cell.append(node("span", result.status, "run-status"));
+      if (key === "cases" && result.status) {
+        const replay = result.generation_replay;
+        const status = replay?.state === "applied" ? `${replay.count} rerun at 16k`
+          : replay?.state === "queued" ? "Original scores" : result.status;
+        cell.append(node("span", status, "run-status"));
+      }
       if (key === "detection_rate" && result.positive_cases) {
         cell.append(node("span", `${integer.format(result.detections)} / ${integer.format(result.positive_cases)}`, "run-status"));
       }
@@ -190,7 +195,19 @@ function render() {
   if (rows.length && task === "correction") {
     notes.push("Completed runs are ranked by Dice gain from the shared initial mask. If a run ends early, its final mask carries forward to later checkpoints.");
   }
-  if (rows.length) notes.push("Scores in progress use the cases evaluated so far.");
+  if (rows.some(row => row.status !== "Complete")) notes.push("Scores in progress use the cases evaluated so far.");
+  const rerun = rows.find(row => row.generation_replay);
+  const statement = document.getElementById("replay-note");
+  statement.hidden = !rerun;
+  if (rerun) {
+    const replay = rerun.generation_replay;
+    const label = task === "search" ? "mean Dice" : "Dice gain";
+    const original = replay.original[scoreKey].toFixed(3);
+    const summary = replay.state === "applied"
+      ? `Qwen4 used a 16,384-token output limit for ${replay.count} reruns. Each rerun replaced its original result, regardless of score. The original ${label} was ${original}.`
+      : `Qwen4 scores still reflect the original 9,200-token output limit. A rerun with 16,384 tokens per response is pending for ${replay.count} cases that ended without a final model response.`;
+    statement.textContent = summary + " The input budget and image limit are unchanged.";
+  }
   caption.textContent = notes.join(" ");
   snapshot.hidden = !data.updated_at;
   if (!snapshot.hidden) {
@@ -221,7 +238,7 @@ for (const link of document.querySelectorAll("[data-task]")) {
   });
 }
 
-fetch("./benchmark-results.json?v=8", { cache: "no-cache" })
+fetch("./benchmark-results.json?v=9", { cache: "no-cache" })
   .then((response) => {
     if (!response.ok) throw new Error("Results could not be loaded.");
     return response.json();
