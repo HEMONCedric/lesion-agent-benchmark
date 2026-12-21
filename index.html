@@ -6,7 +6,7 @@
   <meta name="description" content="A benchmark for multimodal agents that locate, segment and correct tumour masks in 3D CT and MRI.">
   <title>Lesion Agent Benchmark</title>
   <link rel="stylesheet" href="./benchmark.css?v=5">
-  <script defer src="./benchmark.js?v=10"></script>
+  <script defer src="./benchmark.js?v=11"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -122,7 +122,7 @@
         </article>
         <article class="protocol-card">
           <h3>Per-request limits</h3>
-          <p>Up to <strong>48 images</strong> and <strong>118,000 input tokens</strong>. Correction ends after five successful edits or an earlier submission.</p>
+          <p>Each request allows up to <strong>48 images</strong>, <strong>118,000 input tokens</strong> and <strong>15,000 output tokens</strong>, including reasoning. Correction ends after five successful edits or an earlier submission.</p>
         </article>
         <article class="protocol-card">
           <h3>Held-out evaluation</h3>

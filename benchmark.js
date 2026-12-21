@@ -196,20 +196,10 @@ function render() {
     notes.push("Completed runs are ranked by Dice gain from the shared initial mask. If a run ends early, its final mask carries forward to later checkpoints.");
   }
   if (rows.some(row => row.status !== "Complete")) notes.push("Scores in progress use the cases evaluated so far.");
-  const rerun = rows.find(row => row.generation_replay);
   const muse = rows.find(row => row.minlength_replay)?.minlength_replay;
   const nemo = rows.find(row => row.output_limits)?.output_limits;
   const details = [];
   const statement = document.getElementById("replay-note");
-  if (rerun) {
-    const replay = rerun.generation_replay;
-    const label = task === "search" ? "mean Dice" : "Dice gain";
-    const original = replay.original[scoreKey].toFixed(3);
-    const summary = replay.state === "applied"
-      ? `Qwen4 used a 16,384-token output limit for ${replay.count} repeated cases. All replacement scores were retained. The original ${label} was ${original}.`
-      : `Qwen4 scores still reflect the original 9,200-token output limit. A rerun with 16,384 tokens per response is pending for ${replay.count} cases that ended without a final model response.`;
-    details.push(summary);
-  }
   if (muse) {
     details.push(`For Muse-Glimmer, ${muse.count} cases were repeated with a minimum of ${muse.min_length} characters in the hypothesis field. All replacement scores were retained.`);
   }
