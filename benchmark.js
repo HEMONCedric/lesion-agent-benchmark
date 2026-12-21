@@ -200,12 +200,6 @@ function render() {
   const nemo = rows.find(row => row.output_limits)?.output_limits;
   const details = [];
   const statement = document.getElementById("replay-note");
-  if (muse) {
-    details.push(`For Muse-Glimmer, ${muse.count} cases were repeated with a minimum of ${muse.min_length} characters in the hypothesis field. All replacement scores were retained.`);
-  }
-  if (nemo) {
-    details.push(`NemoChonk used a 9,200-token output limit for ${nemo[9200]} cases and 15,000 for ${nemo[15000]} cases.`);
-  }
   statement.hidden = !details.length;
   statement.textContent = details.join(" ");
   caption.textContent = notes.join(" ");
