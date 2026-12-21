@@ -4,11 +4,19 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Compare multimodal agents on lesion detection, segmentation and mask correction in 276 held-out CT and MRI exams using IMPACT-Seg-Lesion.">
-  <title>Lesion Agent Benchmark · IMPACT-Seg-Lesion</title>
+  <title>Lesion Agent Benchmark</title>
+  <script>
+    // Apply the preferred palette before the first paint.
+    const systemTheme = window.matchMedia("(prefers-color-scheme: dark)");
+    let preferredTheme;
+    try { preferredTheme = localStorage.getItem("lesion-agent-theme"); } catch {}
+    document.documentElement.dataset.theme = preferredTheme === "light" || preferredTheme === "dark"
+      ? preferredTheme : systemTheme.matches ? "dark" : "light";
+  </script>
   <link rel="icon" type="image/svg+xml" href="./impact-mark.svg">
   <link rel="preload" as="font" type="font/woff2" crossorigin href="./InterVariable.woff2">
-  <link rel="stylesheet" href="./benchmark.css?v=13">
-  <script defer src="./benchmark.js?v=13"></script>
+  <link rel="stylesheet" href="./benchmark.css?v=14">
+  <script defer src="./benchmark.js?v=14"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -19,15 +27,20 @@
   </svg>
   <header id="overview">
     <div class="shell masthead">
-      <a class="brand" href="#overview"><img src="./impact-mark.svg" width="43" height="40" alt="">IMPACT-Seg-Lesion</a>
+      <a class="brand" href="#overview"><img src="./impact-mark.svg" width="43" height="40" alt="">Lesion Agent Benchmark</a>
       <nav aria-label="Primary">
         <a href="#results">Leaderboard</a>
         <a href="#tasks">Tasks</a>
         <a href="#protocol">Protocol</a>
+        <a href="#references">References</a>
         <a class="github" href="https://github.com/HEMONCedric/lesion-agent-benchmark" aria-label="View on GitHub">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.82-.26.82-.58v-2.25c-3.34.72-4.04-1.42-4.04-1.42-.55-1.4-1.34-1.76-1.34-1.76-1.09-.75.09-.73.09-.73 1.2.09 1.84 1.25 1.84 1.25 1.07 1.84 2.81 1.31 3.49 1 .11-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.94 0-1.31.47-2.38 1.24-3.22-.12-.31-.54-1.53.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.65.24 2.87.12 3.18a4.63 4.63 0 0 1 1.24 3.22c0 4.62-2.81 5.63-5.49 5.93.44.38.82 1.11.82 2.24v3.29c0 .32.22.69.83.57A12 12 0 0 0 12 .5Z"/></svg>
           <span>GitHub</span><svg class="icon" aria-hidden="true"><use href="#arrow"/></svg>
         </a>
+        <button type="button" class="theme-toggle" aria-label="Switch to dark mode" hidden>
+          <svg class="icon moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.7 14.2A9 9 0 0 1 9.8 3.3a9 9 0 1 0 10.9 10.9Z"/></svg>
+          <svg class="icon sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
+        </button>
       </nav>
     </div>
   </header>
@@ -43,7 +56,10 @@
         </dl>
       </div>
       <figure>
-        <img src="./lesion-volume.webp" width="1536" height="1024" fetchpriority="high" alt="Synthetic chest CT slices with a lesion mask highlighted in turquoise on the front slice.">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="./lesion-volume-dark.webp">
+          <img src="./lesion-volume.webp" width="1536" height="1024" fetchpriority="high" alt="Synthetic chest CT slices with a lesion mask highlighted in turquoise on the front slice.">
+        </picture>
       </figure>
     </section>
     <section id="results" aria-labelledby="results-title">
@@ -73,12 +89,12 @@
     </section>
     <section class="shell tasks" id="tasks" aria-labelledby="tasks-title">
       <h2 id="tasks-title">Two tasks, one segmenter</h2>
-      <p>Every agent uses IMPACT-Seg-Lesion and chooses where to place its prompts.</p>
+      <p>Every agent uses <a class="ref-link" href="#impact-seg-lesion">IMPACT-Seg-Lesion</a> and chooses where to place its prompts.</p>
       <div class="task-grid">
         <article>
           <svg class="icon" aria-hidden="true"><use href="#find"/></svg>
           <h3>Find &amp; segment</h3>
-          <p>The agent explores a full 3D exam with a target description and an anatomical prior from IMPACTSeg. It marks the lesion or reports that no target is present.</p>
+          <p>The agent explores a full 3D exam with a target description and an anatomical prior from <a class="ref-link" href="#impact-seg">IMPACT-Seg</a>. It marks the lesion or reports that no target is present.</p>
           <a href="#results" data-task="search">View search results <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
         </article>
         <article>
@@ -92,6 +108,33 @@
     <section class="shell protocol" id="protocol" aria-labelledby="protocol-title">
       <h2 id="protocol-title">Protocol</h2>
       <p>Mean Dice uses the combined mask for every run. The JSON download records the thresholds and protocols.</p>
+    </section>
+    <section class="shell references" id="references" aria-labelledby="references-title">
+      <h2 id="references-title">References</h2>
+      <div class="reference" id="impact-seg">
+        <h3>IMPACT-Seg <span>Anatomical prior</span></h3>
+        <div>
+          <p><cite><a href="https://arxiv.org/abs/2611.32903">IMPACT-Seg: Consistent Anatomical Segmentation and Representation Learning Across CT, CBCT, and MRI</a></cite></p>
+          <p class="authors">Cédric Hémon et al. · arXiv, 2026</p>
+          <div class="resources">
+            <a href="https://arxiv.org/abs/2611.32903">Paper · arXiv:2611.32903</a>
+            <a href="https://github.com/HEMONCedric/IMPACTSeg" aria-label="IMPACT-Seg on GitHub">GitHub</a>
+            <a href="https://huggingface.co/HCedric/IMPACTSeg" aria-label="IMPACT-Seg on Hugging Face">Hugging Face</a>
+          </div>
+        </div>
+      </div>
+      <div class="reference" id="impact-seg-lesion">
+        <h3>IMPACT-Seg-Lesion <span>Interactive segmentation</span></h3>
+        <div>
+          <p><cite>IMPACT-Seg-Lesion: From Multimodal Lesion Detection to Promptable 3D Segmentation</cite></p>
+          <p class="authors">Cédric Hémon et al.</p>
+          <div class="resources">
+            <span>Paper coming soon</span>
+            <a href="https://github.com/HEMONCedric/IMPACT-Seg-Lesion" aria-label="IMPACT-Seg-Lesion on GitHub">GitHub</a>
+            <a href="https://huggingface.co/HCedric/IMPACT-Seg-Lesion" aria-label="IMPACT-Seg-Lesion on Hugging Face">Hugging Face</a>
+          </div>
+        </div>
+      </div>
     </section>
   </main>
   <footer>

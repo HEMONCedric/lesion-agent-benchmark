@@ -1,3 +1,26 @@
+const themeButton = document.querySelector(".theme-toggle");
+const darkImage = document.querySelector(".hero picture source");
+
+function applyTheme(theme) {
+  const dark = theme === "dark";
+  document.documentElement.dataset.theme = theme;
+  darkImage.media = dark ? "all" : "not all";
+  const label = dark ? "Switch to light mode" : "Switch to dark mode";
+  themeButton.title = label;
+  themeButton.setAttribute("aria-label", label);
+}
+
+applyTheme(document.documentElement.dataset.theme);
+themeButton.hidden = false;
+themeButton.addEventListener("click", () => {
+  preferredTheme = document.documentElement.dataset.theme === "light" ? "dark" : "light";
+  applyTheme(preferredTheme);
+  try { localStorage.setItem("lesion-agent-theme", preferredTheme); } catch {}
+});
+systemTheme.addEventListener("change", event => {
+  if (!preferredTheme) applyTheme(event.matches ? "dark" : "light");
+});
+
 const switches = document.querySelectorAll(".switch button");
 let task = "search";
 const modalityControl = document.getElementById("modality");
