@@ -196,12 +196,6 @@ function render() {
     notes.push("Completed runs are ranked by Dice gain from the shared initial mask. If a run ends early, its final mask carries forward to later checkpoints.");
   }
   if (rows.some(row => row.status !== "Complete")) notes.push("Scores in progress use the cases evaluated so far.");
-  const muse = rows.find(row => row.minlength_replay)?.minlength_replay;
-  const nemo = rows.find(row => row.output_limits)?.output_limits;
-  const details = [];
-  const statement = document.getElementById("replay-note");
-  statement.hidden = !details.length;
-  statement.textContent = details.join(" ");
   caption.textContent = notes.join(" ");
   snapshot.hidden = !data.updated_at;
   if (!snapshot.hidden) {
