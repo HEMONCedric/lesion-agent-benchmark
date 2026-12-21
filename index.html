@@ -3,139 +3,102 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="A benchmark for multimodal agents that locate, segment and correct tumour masks in 3D CT and MRI.">
-  <title>Lesion Agent Benchmark</title>
-  <link rel="stylesheet" href="./benchmark.css?v=5">
-  <script defer src="./benchmark.js?v=12"></script>
+  <meta name="description" content="Compare multimodal agents on lesion detection, segmentation and mask correction in 276 held-out CT and MRI exams using IMPACT-Seg-Lesion.">
+  <title>Lesion Agent Benchmark · IMPACT-Seg-Lesion</title>
+  <link rel="icon" type="image/svg+xml" href="./impact-mark.svg">
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="./InterVariable.woff2">
+  <link rel="stylesheet" href="./benchmark.css?v=13">
+  <script defer src="./benchmark.js?v=13"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
-  <header class="masthead" id="overview">
-    <div class="shell masthead-inner">
-      <a class="wordmark" href="#overview"><span class="mark" aria-hidden="true"></span>Lesion Agent Benchmark</a>
+  <svg aria-hidden="true" class="icons" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="find" viewBox="0 0 24 24"><path d="M3 8V5a2 2 0 0 1 2-2h3m8 0h3a2 2 0 0 1 2 2v3M3 16v3a2 2 0 0 0 2 2h3m8 0h3a2 2 0 0 0 2-2v-3"/><circle cx="12" cy="12" r="4.3"/><circle cx="12" cy="12" r=".75" fill="currentColor"/></symbol>
+    <symbol id="edit" viewBox="0 0 24 24"><path d="M11 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-6"/><path d="m9 15 1-4L18 3a2.1 2.1 0 0 1 3 3l-8 8-4 1Zm7-10 3 3"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+  </svg>
+  <header id="overview">
+    <div class="shell masthead">
+      <a class="brand" href="#overview"><img src="./impact-mark.svg" width="43" height="40" alt="">IMPACT-Seg-Lesion</a>
       <nav aria-label="Primary">
-        <a href="#results">Results</a>
+        <a href="#results">Leaderboard</a>
         <a href="#tasks">Tasks</a>
         <a href="#protocol">Protocol</a>
+        <a class="github" href="https://github.com/HEMONCedric/lesion-agent-benchmark" aria-label="View on GitHub">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.82-.26.82-.58v-2.25c-3.34.72-4.04-1.42-4.04-1.42-.55-1.4-1.34-1.76-1.34-1.76-1.09-.75.09-.73.09-.73 1.2.09 1.84 1.25 1.84 1.25 1.07 1.84 2.81 1.31 3.49 1 .11-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.94 0-1.31.47-2.38 1.24-3.22-.12-.31-.54-1.53.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.65.24 2.87.12 3.18a4.63 4.63 0 0 1 1.24 3.22c0 4.62-2.81 5.63-5.49 5.93.44.38.82 1.11.82 2.24v3.29c0 .32.22.69.83.57A12 12 0 0 0 12 .5Z"/></svg>
+          <span>GitHub</span><svg class="icon" aria-hidden="true"><use href="#arrow"/></svg>
+        </a>
       </nav>
     </div>
   </header>
   <main id="main">
-    <section class="hero shell" aria-labelledby="page-title">
+    <section class="shell hero" aria-labelledby="page-title">
       <div class="hero-copy">
-        <p class="eyebrow">A benchmark for multimodal agents</p>
-        <h1 id="page-title">Can imaging agents <em>find a tumour?</em></h1>
-        <p class="intro">Evaluate how language models navigate 3D CT and MRI, segment a target, and improve an existing lesion mask with interactive prompts.</p>
-        <div class="hero-actions">
-          <a class="button primary" href="#results">Explore results <span aria-hidden="true">&darr;</span></a>
-          <a class="button secondary" href="#protocol">Read the protocol</a>
-        </div>
+        <h1 id="page-title">Lesion Agent <span>Benchmark</span></h1>
+        <p>We test how well multimodal agents locate and segment lesions in 3D CT and MRI scans and improve existing masks.</p>
+        <dl class="stats">
+          <div><dt>Held-out exams</dt><dd>276</dd></div>
+          <div><dt>With a lesion</dt><dd>262</dd></div>
+          <div><dt>Verified negatives</dt><dd>14</dd></div>
+        </dl>
       </div>
-      <figure class="hero-figure">
-        <div class="figure-image">
-          <img src="./synthetic-ct.webp" width="1200" height="800" alt="Synthetic axial CT illustration with a small outlined lesion and a prompt point.">
-        </div>
-        <figcaption class="figure-caption">
-          <span>Synthetic CT illustration</span>
-          <span class="figure-legend"><span><i class="legend-mask" aria-hidden="true"></i>Mask</span><span><i class="legend-point" aria-hidden="true"></i>Point</span></span>
-        </figcaption>
+      <figure>
+        <img src="./lesion-volume.webp" width="1536" height="1024" fetchpriority="high" alt="Synthetic chest CT slices with a lesion mask highlighted in turquoise on the front slice.">
       </figure>
     </section>
-
-    <section class="cohort shell" aria-label="Held-out cohort">
-      <dl class="cohort-metrics">
-        <div><dt>Held-out examinations</dt><dd>276</dd></div>
-        <div><dt>Eligible for correction</dt><dd>262</dd></div>
-        <div><dt>Verified negative exams</dt><dd>14</dd></div>
-      </dl>
-    </section>
-
-    <section class="section shell" id="results" aria-labelledby="results-title">
-      <div class="section-heading">
-        <div>
-          <h2 id="results-title">Leaderboard</h2>
-          <p>Explore aggregate scores and case counts for both held-out tasks.</p>
-        </div>
-        <a class="button secondary download" href="./benchmark-results.json?v=10" download>Download JSON <span aria-hidden="true">&darr;</span></a>
-      </div>
-
-      <div class="results-panel">
-        <div class="filters">
-          <label for="task">Task<select id="task"><option value="search">Find &amp; segment</option><option value="correction">Mask correction</option></select></label>
-          <label for="modality" hidden>Modality<select id="modality"><option value="all">All modalities</option></select></label>
-          <label for="cohort" hidden>Cohort<select id="cohort"><option value="all">All cohorts</option></select></label>
-        </div>
-        <p class="result-caption" id="metric-caption"></p>
-        <div class="results-wrap" id="results-region" aria-live="polite" aria-busy="true">
-          <div class="empty"><p>Loading benchmark results…</p></div>
-        </div>
-        <p class="snapshot" id="result-snapshot" hidden></p>
-        <noscript><p class="result-caption">Enable JavaScript to filter results, or download the aggregate JSON.</p></noscript>
-      </div>
-    </section>
-
-    <section class="tasks section" id="tasks" aria-labelledby="tasks-title">
+    <section id="results" aria-labelledby="results-title">
       <div class="shell">
-        <div class="section-heading">
-          <div>
-            <h2 id="tasks-title">Two tasks, one segmenter</h2>
-            <p>Each model chooses where to look and where to interact.</p>
+        <div class="section-head">
+          <h2 id="results-title">Leaderboard <span id="model-count" hidden></span></h2>
+          <a class="download" href="./benchmark-results.json?v=13" download>
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>
+            Download JSON
+          </a>
+        </div>
+        <div class="toolbar">
+          <div class="switch" role="group" aria-label="Leaderboard task">
+            <button type="button" aria-pressed="true" aria-controls="results-region" data-task="search"><svg class="icon" aria-hidden="true"><use href="#find"/></svg>Find &amp; segment</button>
+            <button type="button" aria-pressed="false" aria-controls="results-region" data-task="correction"><svg class="icon" aria-hidden="true"><use href="#edit"/></svg>Mask correction</button>
           </div>
+          <label hidden>Modality<select id="modality"><option value="all">All modalities</option></select></label>
+          <label hidden>Cohort<select id="cohort"><option value="all">All cohorts</option></select></label>
+          <p id="result-snapshot" hidden></p>
         </div>
-        <div class="task-grid">
-          <article class="task-card">
-            <div class="task-icon search-icon" aria-hidden="true"></div>
-            <h3>Find &amp; segment</h3>
-            <p>Explore a full acquisition using the target instruction and an anatomical prior. Place prompts wherever the target is suspected and submit the lesion mask.</p>
-            <dl>
-              <div><dt>Input</dt><dd>Full exam and an IMPACTSeg prior</dd></div>
-              <div><dt>Scoring</dt><dd>Detection, mean Dice and false positives</dd></div>
-            </dl>
-            <a class="text-link" href="#results" data-task="search">View search results <span aria-hidden="true">&rarr;</span></a>
-          </article>
-          <article class="task-card">
-            <div class="task-icon correction-icon" aria-hidden="true"></div>
-            <h3>Mask correction</h3>
-            <p>Start from a local crop and a shared imperfect mask. Add positive or negative points or strokes to improve the contour.</p>
-            <dl>
-              <div><dt>Initial Dice</dt><dd>0.35 to 0.45</dd></div>
-              <div><dt>Scoring</dt><dd>Dice gain after 1, 3 and 5 successful edits</dd></div>
-            </dl>
-            <a class="text-link" href="#results" data-task="correction">View correction results <span aria-hidden="true">&rarr;</span></a>
-          </article>
+        <div class="results-wrap" id="results-region" role="region" aria-label="Task results" aria-live="polite" aria-busy="true">
+          <div class="empty">Loading benchmark results…</div>
         </div>
+        <p id="metric-caption"></p>
+        <noscript>Enable JavaScript to view the leaderboard or download the scores as JSON.</noscript>
       </div>
     </section>
-
-    <section class="section shell protocol" id="protocol" aria-labelledby="protocol-title">
-      <div class="section-heading">
-        <div>
-          <h2 id="protocol-title">Evaluation protocol</h2>
-          <p>Shared tools, fixed inputs and published aggregate metrics.</p>
-        </div>
-      </div>
-      <div class="protocol-grid">
-        <article class="protocol-card">
-          <h3>Interactive tools</h3>
-          <p>Models inspect the volume and place their own prompts through IMPACT-OncoRep. IMPACTSeg provides anatomical landmarks for navigation.</p>
+    <section class="shell tasks" id="tasks" aria-labelledby="tasks-title">
+      <h2 id="tasks-title">Two tasks, one segmenter</h2>
+      <p>Every agent uses IMPACT-Seg-Lesion and chooses where to place its prompts.</p>
+      <div class="task-grid">
+        <article>
+          <svg class="icon" aria-hidden="true"><use href="#find"/></svg>
+          <h3>Find &amp; segment</h3>
+          <p>The agent explores a full 3D exam with a target description and an anatomical prior from IMPACTSeg. It marks the lesion or reports that no target is present.</p>
+          <a href="#results" data-task="search">View search results <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
         </article>
-        <article class="protocol-card">
-          <h3>Per-request limits</h3>
-          <p>Each request allows up to <strong>48 images</strong>, <strong>118,000 input tokens</strong> and <strong>15,000 output tokens</strong>, including reasoning. Correction ends after five successful edits or an earlier submission.</p>
-        </article>
-        <article class="protocol-card">
-          <h3>Held-out evaluation</h3>
-          <p>Each positive held-out exam has one annotated target. Verified negative exams assess abstention and false positives. The team runs models internally on the hidden cohort.</p>
-        </article>
-        <article class="protocol-card">
-          <h3>Detection scoring</h3>
-          <p>For <strong>Benchmark v1</strong> runs with the <strong>v4 harness</strong>, one submitted mask must pass both thresholds. Earlier OncoRep runs use the combined mask for detection. Mean Dice uses the combined mask for every run. The JSON download records the thresholds and protocols.</p>
+        <article>
+          <svg class="icon" aria-hidden="true"><use href="#edit"/></svg>
+          <h3>Mask correction</h3>
+          <p>The agent receives a crop and a starting mask with a Dice score of 0.35 to 0.45. It can refine the contour with up to five point or scribble edits.</p>
+          <a href="#results" data-task="correction">View correction results <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
         </article>
       </div>
+    </section>
+    <section class="shell protocol" id="protocol" aria-labelledby="protocol-title">
+      <h2 id="protocol-title">Protocol</h2>
+      <p>Mean Dice uses the combined mask for every run. The JSON download records the thresholds and protocols.</p>
     </section>
   </main>
-  <footer class="footer">
-    <div class="shell footer-inner"><span>Lesion Agent Benchmark</span><a href="#overview">Back to top <span aria-hidden="true">&uarr;</span></a></div>
+  <footer>
+    <div class="shell">
+      <span><img src="./impact-mark.svg" alt="" width="31" height="29">Lesion Agent Benchmark</span>
+      <a href="#overview">Back to top <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
+    </div>
   </footer>
 </body>
 </html>

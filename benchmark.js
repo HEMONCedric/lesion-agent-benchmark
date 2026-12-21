@@ -1,4 +1,5 @@
-const taskControl = document.getElementById("task");
+const switches = document.querySelectorAll(".switch button");
+let task = "search";
 const modalityControl = document.getElementById("modality");
 const cohortControl = document.getElementById("cohort");
 const caption = document.getElementById("metric-caption");
@@ -23,7 +24,7 @@ const modelLogos = new Map([
   ["LingSante 3.1 Air VL MXFP4", "inclusionai.jpeg"],
   ["Nemotron 3.5 Super VL 120B NVFP4", "nvidia.png"],
 ]);
-const medals = ["🥇", "🥈", "🥉"];
+const medals = ["gold", "silver", "bronze"];
 
 const integer = new Intl.NumberFormat("en");
 const decimal = new Intl.NumberFormat("en", { minimumFractionDigits: 3, maximumFractionDigits: 3 });
@@ -32,7 +33,7 @@ const signedDice = new Intl.NumberFormat("en", {
   signDisplay: "exceptZero", minimumFractionDigits: 3, maximumFractionDigits: 3,
 });
 const snapshotDate = new Intl.DateTimeFormat("en-GB", {
-  dateStyle: "medium", timeStyle: "short", timeZone: "Europe/Paris",
+  dateStyle: "medium", timeZone: "Europe/Paris",
 });
 
 let data;
@@ -102,8 +103,8 @@ function metricColumns(task) {
     return [
       ["Detection rate", "detection_rate", percent],
       ["Mean Dice", "mean_dice", decimal, true],
-      ["Mean Dice if detected", "mean_dice_detected", decimal],
-      ["Negatives with a mask", "negative_cases_with_masks", integer],
+      ["Dice if detected", "mean_dice_detected", decimal],
+      ["Negatives with mask", "negative_cases_with_masks", integer],
     ];
   }
   return [
@@ -136,30 +137,47 @@ function showResults(rows, task) {
   const headings = node("tr");
   for (const [label, key, formatter] of columns) {
     const cell = node("th", label, formatter ? "number" : undefined);
+    cell.dataset.col = key;
     if (key === "rank") cell.classList.add("rank-cell");
+    if (key === (task === "search" ? "mean_dice" : "delta_dice")) {
+      cell.setAttribute("aria-sort", "descending");
+      const direction = node("span", "↓", "sort");
+      direction.setAttribute("aria-hidden", "true");
+      cell.append(direction);
+    }
     cell.scope = "col";
     headings.append(cell);
   }
   head.append(headings);
   const body = node("tbody");
+  const primaryKey = columns.find(column => column[3])[1];
+  const maxScore = Math.max(0, ...rows.map(row => row[primaryKey]).filter(Number.isFinite));
   for (const result of rows) {
     const row = node("tr");
-    for (const [, key, formatter, primary] of columns) {
+    for (const [label, key, formatter, primary] of columns) {
       const cell = node(key === "model" ? "th" : "td", formatCell(result, key, formatter),
         primary ? "number primary-metric" : formatter ? "number" : undefined);
+      cell.dataset.col = key;
+      cell.dataset.label = label;
+      if (primary && Number.isFinite(result[key]) && maxScore > 0) {
+        const bar = node("span", undefined, "bar");
+        bar.style.setProperty("--fill", Math.max(0, result[key] / maxScore * 100) + "%");
+        bar.setAttribute("aria-hidden", "true");
+        cell.prepend(bar);
+      }
       if (key === "rank") {
         cell.classList.add("rank-cell");
         const medal = medals[result.rank - 1];
         if (medal) {
-          const icon = node("span", medal, "ranking-medal");
-          icon.setAttribute("aria-hidden", "true");
-          cell.append(icon);
+          const badge = node("span", result.rank, "medal " + medal);
+          badge.setAttribute("aria-label", `Rank ${result.rank}, ${medal}`);
+          cell.replaceChildren(badge);
         }
       }
       if (key === "model") {
         cell.scope = "row";
         const paired = rows.some((other) => other.model === result.model && other.method !== result.method);
-        const method = paired || result.method !== "IMPACT-OncoRep" ? result.method : undefined;
+        const method = paired || result.method !== "IMPACT-Seg-Lesion" ? result.method : undefined;
         cell.replaceChildren(modelLabel(result.model, method));
       }
       if (key === "cases" && result.status) {
@@ -179,21 +197,24 @@ function showResults(rows, task) {
 
 function render() {
   if (!data) return;
-  const task = taskControl.value;
   const entries = data.entries.filter((row) => row.track === "held-out" && row.task === task);
   updateFilter(cohortControl, entries, "cohort", "All cohorts");
   updateFilter(modalityControl, entries, "modality", "All modalities");
   const rows = entries.filter((row) => row.modality === modalityControl.value && row.cohort === cohortControl.value);
+  const count = document.getElementById("model-count");
+  const total = new Set(rows.map(row => row.model)).size;
+  count.hidden = !total;
+  count.textContent = total === 1 ? "1 model" : `${total} models`;
   const notes = [];
   const scoreKey = task === "search" ? "mean_dice" : "delta_dice";
   if (rows.length && task === "search") {
     const rule = data.held_out_detection;
-    notes.push("Completed runs are ranked by mean Dice across positive exams.");
+    notes.push("Ranked by mean Dice across positive exams.");
     notes.push(`Detection requires more than ${percent.format(rule.coverage_gt)} target coverage and a Dice above ${rule.dice_gt.toFixed(2)}.`);
-    notes.push("Mean Dice if detected uses only exams meeting that criterion.");
+    notes.push("Dice if detected averages scores only over those exams.");
   }
   if (rows.length && task === "correction") {
-    notes.push("Completed runs are ranked by Dice gain from the shared initial mask. If a run ends early, its final mask carries forward to later checkpoints.");
+    notes.push("Ranked by Dice gain from the shared initial mask. If a run ends early, its final mask carries forward to later checkpoints.");
   }
   if (rows.some(row => row.status !== "Complete")) notes.push("Scores in progress use the cases evaluated so far.");
   caption.textContent = notes.join(" ");
@@ -201,7 +222,7 @@ function render() {
   if (!snapshot.hidden) {
     const time = node("time", snapshotDate.format(new Date(data.updated_at)));
     time.dateTime = data.updated_at;
-    snapshot.replaceChildren("Results snapshot · ", time, " (Paris)");
+    snapshot.replaceChildren("Updated ", time);
   }
 
   if (rows.length) {
@@ -213,20 +234,21 @@ function render() {
   }
 }
 
-for (const control of [taskControl, modalityControl, cohortControl]) {
+for (const control of [modalityControl, cohortControl]) {
   control.addEventListener("change", render);
 }
 
 for (const link of document.querySelectorAll("[data-task]")) {
   link.addEventListener("click", () => {
-    taskControl.value = link.dataset.task;
+    task = link.dataset.task;
+    for (const button of switches) button.setAttribute("aria-pressed", String(button.dataset.task === task));
     modalityControl.value = "all";
     cohortControl.value = "all";
     render();
   });
 }
 
-fetch("./benchmark-results.json?v=10", { cache: "no-cache" })
+fetch("./benchmark-results.json?v=13", { cache: "no-cache" })
   .then((response) => {
     if (!response.ok) throw new Error("Results could not be loaded.");
     return response.json();
