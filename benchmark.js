@@ -8,6 +8,7 @@ const region = document.getElementById("results-region");
 // Artwork from the Qwen and Lingshu project sites, the OctoMed paper,
 // Google DeepMind's Gemma navigation, the Thinking Machines Lab site, Mistral's brand assets,
 // and the inclusionAI and NVIDIA publisher avatars on Hugging Face.
+// Meta and Mistral AI marks from https://github.com/simple-icons/simple-icons/tree/develop/icons
 const modelLogos = new Map([
   ["Qwen4-35B-A3B-FP8", "qwen.png"],
   ["Qwen3.8-Flash-Next 180B NVFP4", "qwen.png"],
@@ -15,6 +16,8 @@ const modelLogos = new Map([
   ["Lingshu-I-8B", "lingshu.png"],
   ["MedGemma 2 26B A4B IT", "gemma.svg"],
   ["Gemma 4 26B-A4B IT", "gemma.svg"],
+  ["Muse-Glimmer 1.5 30B", "meta.svg"],
+  ["NemoChonk Nano 95B A7B Preview", "mistral.svg"],
   ["Mistral Small 4 NVFP4", "mistral-small-4.svg"],
   ["Inkling 2 Mini", "thinking-machines.png"],
   ["LingSante 3.1 Air VL MXFP4", "inclusionai.jpeg"],
@@ -160,10 +163,7 @@ function showResults(rows, task) {
         cell.replaceChildren(modelLabel(result.model, method));
       }
       if (key === "cases" && result.status) {
-        const replay = result.generation_replay;
-        const status = replay?.state === "applied" ? `${replay.count} rerun at 16k`
-          : replay?.state === "queued" ? "Original scores" : result.status;
-        cell.append(node("span", status, "run-status"));
+        cell.append(node("span", result.status, "run-status"));
       }
       if (key === "detection_rate" && result.positive_cases) {
         cell.append(node("span", `${integer.format(result.detections)} / ${integer.format(result.positive_cases)}`, "run-status"));
@@ -197,17 +197,27 @@ function render() {
   }
   if (rows.some(row => row.status !== "Complete")) notes.push("Scores in progress use the cases evaluated so far.");
   const rerun = rows.find(row => row.generation_replay);
+  const muse = rows.find(row => row.minlength_replay)?.minlength_replay;
+  const nemo = rows.find(row => row.output_limits)?.output_limits;
+  const details = [];
   const statement = document.getElementById("replay-note");
-  statement.hidden = !rerun;
   if (rerun) {
     const replay = rerun.generation_replay;
     const label = task === "search" ? "mean Dice" : "Dice gain";
     const original = replay.original[scoreKey].toFixed(3);
     const summary = replay.state === "applied"
-      ? `Qwen4 used a 16,384-token output limit for ${replay.count} reruns. Each rerun replaced its original result, regardless of score. The original ${label} was ${original}.`
+      ? `Qwen4 used a 16,384-token output limit for ${replay.count} repeated cases. All replacement scores were retained. The original ${label} was ${original}.`
       : `Qwen4 scores still reflect the original 9,200-token output limit. A rerun with 16,384 tokens per response is pending for ${replay.count} cases that ended without a final model response.`;
-    statement.textContent = summary + " The input budget and image limit are unchanged.";
+    details.push(summary);
   }
+  if (muse) {
+    details.push(`For Muse-Glimmer, ${muse.count} cases were repeated with a minimum of ${muse.min_length} characters in the hypothesis field. All replacement scores were retained.`);
+  }
+  if (nemo) {
+    details.push(`NemoChonk used a 9,200-token output limit for ${nemo[9200]} cases and 15,000 for ${nemo[15000]} cases.`);
+  }
+  statement.hidden = !details.length;
+  statement.textContent = details.join(" ");
   caption.textContent = notes.join(" ");
   snapshot.hidden = !data.updated_at;
   if (!snapshot.hidden) {
@@ -238,7 +248,7 @@ for (const link of document.querySelectorAll("[data-task]")) {
   });
 }
 
-fetch("./benchmark-results.json?v=9", { cache: "no-cache" })
+fetch("./benchmark-results.json?v=10", { cache: "no-cache" })
   .then((response) => {
     if (!response.ok) throw new Error("Results could not be loaded.");
     return response.json();

@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-20T18:02+00:00",
+  "updated_at": "2026-12-21T09:51+00:00",
   "held_out_detection": {
     "coverage_gt": 0.1,
     "dice_gt": 0.1
@@ -428,6 +428,102 @@
       "dice_at_1": 0.552547,
       "dice_at_3": 0.523818,
       "dice_at_5": 0.509321
+    },
+    {
+      "track": "held-out",
+      "task": "search",
+      "model": "Muse-Glimmer 1.5 30B",
+      "method": "IMPACT-OncoRep",
+      "cohort": "all",
+      "modality": "all",
+      "protocol": "Benchmark v1",
+      "status": "Complete",
+      "cases": 276,
+      "planned_cases": 276,
+      "mean_dice": 0.27278,
+      "mask_scope": "union",
+      "positive_cases": 262,
+      "detections": 121,
+      "detection_rate": 0.461832,
+      "mean_dice_detected": 0.58541,
+      "negative_cases": 14,
+      "negative_cases_with_masks": 8,
+      "minlength_replay": {
+        "min_length": 3,
+        "count": 116,
+        "field": "hypothesis"
+      }
+    },
+    {
+      "track": "held-out",
+      "task": "correction",
+      "model": "Muse-Glimmer 1.5 30B",
+      "method": "IMPACT-OncoRep",
+      "cohort": "all",
+      "modality": "all",
+      "protocol": "Benchmark v1",
+      "status": "Complete",
+      "cases": 262,
+      "planned_cases": 262,
+      "mean_dice": 0.599033,
+      "initial_dice": 0.404573,
+      "delta_dice": 0.19446,
+      "dice_at_1": 0.588165,
+      "dice_at_3": 0.604505,
+      "dice_at_5": 0.599033,
+      "minlength_replay": {
+        "min_length": 3,
+        "count": 27,
+        "field": "hypothesis"
+      }
+    },
+    {
+      "track": "held-out",
+      "task": "search",
+      "model": "NemoChonk Nano 95B A7B Preview",
+      "method": "IMPACT-OncoRep",
+      "cohort": "all",
+      "modality": "all",
+      "protocol": "Benchmark v1",
+      "status": "Complete",
+      "cases": 276,
+      "planned_cases": 276,
+      "mean_dice": 0.141743,
+      "mask_scope": "union",
+      "positive_cases": 262,
+      "detections": 56,
+      "detection_rate": 0.21374,
+      "mean_dice_detected": 0.651239,
+      "negative_cases": 14,
+      "negative_cases_with_masks": 6,
+      "output_limits": {
+        "9200": 59,
+        "15000": 217
+      },
+      "replaced_at_limit": 1
+    },
+    {
+      "track": "held-out",
+      "task": "correction",
+      "model": "NemoChonk Nano 95B A7B Preview",
+      "method": "IMPACT-OncoRep",
+      "cohort": "all",
+      "modality": "all",
+      "protocol": "Benchmark v1",
+      "status": "Complete",
+      "cases": 262,
+      "planned_cases": 262,
+      "mean_dice": 0.58798,
+      "initial_dice": 0.404573,
+      "delta_dice": 0.183407,
+      "dice_at_1": 0.575441,
+      "dice_at_3": 0.58995,
+      "dice_at_5": 0.58798,
+      "output_limits": {
+        "9200": 107,
+        "15000": 155
+      },
+      "replaced_at_limit": 8
     },
     {
       "track": "pilot",
